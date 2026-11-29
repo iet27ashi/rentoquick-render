@@ -1,0 +1,72 @@
+services:
+  # 1. MongoDB Service
+  mongodb:
+    image: mongo:latest
+    container_name: rentoquick_mongo
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { if (!rs.status().ok) quit(1) } catch (_) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb:27017'}]}); quit(1) }; if (!db.hello().isWritablePrimary) quit(1)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # 2. Redis Service
+  redis:
+    image: redis:alpine
+    container_name: rentoquick_redis
+    ports:
+      - "6379:6379"
+
+  # 3. Backend Service
+  backend:
+    build: ./backend
+    container_name: rentoquick_backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env 
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/rentoquick?replicaSet=rs0
+      - PORT=5000
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_URL=redis://redis:6379 
+      # Provided via ./backend/.env (env_file above) — never hardcode keys here
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+      - ./frontend/src/data/categories.json:/frontend/src/data/categories.json:ro
+      - /app/node_modules
+    # Container networking fix
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # 4. Frontend Service
+  frontend:
+    build: ./frontend
+    container_name: rentoquick_frontend
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./frontend/.env 
+    environment:
+      - VITE_API_URL=http://localhost:5000
+      - API_PROXY_TARGET=http://backend:5000
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  mongo_data:
