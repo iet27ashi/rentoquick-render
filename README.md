@@ -101,3 +101,4 @@ The [Render Blueprint](render.yaml) defines one web service. In production, Expr
 Set `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `FRONTEND_URL`, and the credentials for the integrations you enable. Set both URL variables to the public service origin. See the [deployment guide](DEPLOY.md) for the complete setup.
 
 After deployment, open `/api/health` on your public URL and load the homepage. If you enabled Google sign-in, email, or payments, exercise each flow in the deployed app with the corresponding provider configuration. Set public `VITE_*` variables before building so they are included in the browser bundle.
+
