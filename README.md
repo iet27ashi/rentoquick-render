@@ -1,104 +1,485 @@
-# RentoQuick
+# RentoQuick - P2P Rental Marketplace
 
-RentoQuick is a peer-to-peer rental marketplace for discovering and booking items such as cameras, tools, and other equipment. Owners can publish listings, set prices and availability, and manage bookings from request through pickup and return.
+A modern peer-to-peer rental marketplace platform built with the MERN stack, allowing users to rent items from each other seamlessly and securely.
 
-## What you can do
+## Table of Contents
 
-- **Renters** can browse and filter listings, save searches, request rental dates, pay through Razorpay, and message owners.
-- **Owners** can publish listings with photos, manage availability and bookings, and track earnings.
-- **Renters and owners** can coordinate pickup and return with QR handovers, receive notifications, leave reviews, and raise disputes.
-- **Administrators** can manage marketplace activity through dedicated admin tools.
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Development](#development)
+- [Production](#production)
+- [API Documentation](#api-documentation)
+- [Database Schema](#database-schema)
+- [Roadmap](#roadmap)
+- [Known Issues](#known-issues)
+- [Contributing](#contributing)
+- [License](#license)
 
-The frontend uses React, Vite, and Tailwind CSS. The backend uses Express, MongoDB with Mongoose, and Socket.IO for real-time updates.
+## Overview
 
-## How a rental works
+RentoQuick is India's fastest P2P rental marketplace that enables users to rent anything from anyone, anywhere. Whether you need camera equipment, bikes, power tools, or other items, RentoQuick makes it easy to find, book, and manage rentals securely and affordably.
 
-1. **Find an item.** Browse listings by category or search for a specific item. Open a listing to review its photos, rental price, location, and availability before choosing dates.
-2. **Request a booking.** Choose a rental period and submit a request. The owner can review the request and respond from their booking dashboard. The booking page lets both parties follow its status.
-3. **Arrange payment and pickup.** When Razorpay is configured, renters can pay through the app. Both parties can use marketplace messaging to coordinate pickup and use a QR handover to record the exchange.
-4. **Return the item and review the rental.** The handover tools also support returns. Reviews give participants a way to share feedback, and disputes provide a place to raise issues with a booking.
+### Key Value Propositions
 
-## How the app is organized
+- Rent items without buying them
+- Earn passive income by renting out your items
+- Secure transactions with verified users
+- Real-time messaging and notifications
+- Transparent pricing and no hidden costs
+- Easy booking management and tracking
 
-React renders the marketplace, account pages, and booking screens. Express provides the HTTP API for listing searches, account actions, booking updates, and payments. MongoDB stores marketplace records such as users, listings, and bookings. Socket.IO supports live updates such as chat messages.
+## Features
 
-During development, the frontend and API run as separate processes. The Vite proxy forwards frontend API requests to Express. In production, Express also serves the built React app, so the browser can load the UI and call the API from the same origin.
+### Completed Features
 
-## Run locally
+- User registration with email verification (OTP-based)
+- User login with email/password authentication
+- Google OAuth integration for seamless sign-up
+- Password reset functionality via email
+- Complete profile management (edit info, change password)
+- Referral system with unique code generation and sharing
+- Multi-step listing creation form (Basic Info, Pricing, Location, Details)
+- Image upload functionality for listings
+- Featured listings display on homepage
+- Category-based browsing
+- Full-text search functionality
+- Protected routes with authentication checks
+- Form validation with error handling and toast notifications
+- WhatsApp integration for referral code sharing
 
-You'll need Git, Node.js 22.12 or later, npm, and a running MongoDB instance or a MongoDB Atlas connection string.
+### Upcoming Features
 
-```sh
-git clone https://github.com/iet27ashi/rentoquick-render.git
-cd rentoquick-render
-npm ci --prefix backend --include=dev
-npm ci --prefix frontend --include=dev
+See [FEATURES_TODO.md](./FEATURES_TODO.md) for a detailed roadmap of planned features organized by priority.
+
+## Tech Stack
+
+### Frontend
+
+- React 19.2.0
+- React Router 7.13.1 for routing
+- Tailwind CSS 3.4.19 for styling
+- Vite 8.0.16 as build tool
+- Zod 4.4.3 for form validation
+- Axios 1.13.6 for HTTP requests
+- Socket.io Client 4.8.3 for real-time features
+- Lucide React for icons
+- React Hot Toast 2.6.0 for notifications
+- Google OAuth for authentication
+
+### Backend
+
+- Node.js with Express 4.18.3
+- MongoDB with Mongoose 9.6.3 ODM
+- JWT for authentication
+- Bcryptjs for password hashing
+- Cloudinary for image hosting
+- Razorpay for payment processing
+- Socket.io for real-time messaging
+- Nodemailer for email services
+- Express Rate Limit for API protection
+- Helmet for security headers
+- Multer for file uploads
+- Zod for data validation
+
+## Project Structure
+
+```
+RentoQuick/
+├── frontend/                 # React.js frontend application
+│   ├── src/
+│   │   ├── components/      # Reusable React components
+│   │   ├── pages/           # Page components
+│   │   ├── context/         # React context for state management
+│   │   ├── api/             # API client functions
+│   │   ├── hooks/           # Custom React hooks
+│   │   ├── styles/          # CSS and Tailwind styles
+│   │   └── main.jsx         # Entry point
+│   └── package.json
+├── backend/                  # Node.js Express backend
+│   ├── src/
+│   │   ├── controllers/     # Route controllers
+│   │   ├── models/          # Mongoose schemas
+│   │   ├── routes/          # API routes
+│   │   ├── middleware/      # Express middleware
+│   │   ├── utils/           # Utility functions
+│   │   ├── db/              # Database connection
+│   │   └── server.js        # Express server entry point
+│   └── package.json
+├── package.json             # Root package.json
+└── README.md                # This file
 ```
 
-Copy [`backend/.env.example`](backend/.env.example) to `backend/.env`. Set `JWT_SECRET` to a strong random value and set `MONGO_URI` to your database connection string. The example points to a local database named `rentoquick`.
+## Installation
 
-Start the API and frontend in separate terminals from the repository root.
+### Prerequisites
 
-| Service | Command | Local URL |
-| --- | --- | --- |
-| Express API | `npm run dev:backend` | `http://localhost:5000/api/health` |
-| React app | `npm run dev:frontend` | `http://localhost:5173` |
+- Node.js (v16 or higher)
+- npm or yarn
+- MongoDB (local or Atlas)
+- Git
 
-Vite proxies `/api` and `/uploads` to port 5000. If the backend runs on another address, set `API_PROXY_TARGET` in `frontend/.env.local`.
+### Clone the Repository
 
-Open the frontend URL in your browser. To check the API independently, open the health URL from the table. If the API exits during startup, check that MongoDB is running and that the connection string in `backend/.env` points to an accessible database.
+```bash
+git clone https://github.com/shlok-0007/RentoQuick.git
+cd RentoQuick
+```
 
-If you start with an empty database, create listings through the app or use the seed command below with a disposable development database. To try the booking flow locally, use separate accounts for the listing owner and renter.
+### Install Dependencies
 
-## Configure integrations
+```bash
+npm run install:all
+```
 
-Use [`backend/.env.example`](backend/.env.example) for the full list of supported settings. Keep secrets in `backend/.env` for local development and in the hosting service's environment for deployment.
+This command will install dependencies for both frontend and backend.
 
-| Feature | Configuration |
-| --- | --- |
-| Email verification and password reset | Configure Resend, Brevo, or SMTP using the settings in the backend example. |
-| Google sign-in | Set the backend Google OAuth credentials and callback URL. Set `VITE_GOOGLE_CLIENT_ID` in `frontend/.env.local` for the frontend. |
-| Hosted listing images | Set the Cloudinary cloud name, API key, and API secret. |
-| Payments | Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`. |
-| Browser push notifications | Set the backend VAPID values and expose the public key as `VITE_VAPID_PUBLIC_KEY`. |
+## Configuration
 
-Vite exposes `VITE_*` values to the browser and reads them at build time. Use that prefix for public configuration only.
+### Backend Environment Variables
 
-## Develop and test
+Create a `.env` file in the `backend/` directory:
 
-| Command | What it does |
-| --- | --- |
-| `npm test --prefix backend` | Run the backend test suite. |
-| `npm run build:frontend` | Build the frontend into `frontend/dist`. |
-| `npm run seed` | Replace users, listings, and bookings in the configured database with sample data. Use a disposable development database. |
+```env
+PORT=5000
+NODE_ENV=development
 
-| Path | Contents |
-| --- | --- |
-| [`frontend/src`](frontend/src) | React pages, components, and client-side state. |
-| [`backend/src/routes`](backend/src/routes) | HTTP routes for authentication, listings, bookings, payments, and other features. |
-| [`backend/src/models`](backend/src/models) | MongoDB models. |
-| [`backend/src/services`](backend/src/services) | Marketplace business logic and provider integrations. |
-| [`backend/test`](backend/test) | Backend tests. |
+MONGO_URI=mongodb://localhost:27017/rentoquick
+JWT_SECRET=your_jwt_secret_key_here
+JWT_EXPIRES_IN=7d
 
-### Explore the API
+CLOUDINARY_NAME=your_cloudinary_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
-The routes below are the entry points for the main marketplace workflows. See the route files for individual endpoints and their request requirements.
+RAZORPAY_KEY_ID=your_razorpay_key_id
+RAZORPAY_KEY_SECRET=your_razorpay_key_secret
 
-| Route prefix | Purpose |
-| --- | --- |
-| `/api/auth` | Registration, sign-in, email verification, and password recovery. |
-| `/api/listings` | Listing discovery and owner listing management. |
-| `/api/bookings` | Rental requests and booking status updates. |
-| `/api/messages` | Marketplace conversations. |
-| `/api/payments` | Payment operations and provider callbacks. |
-| `/api/handover` | Pickup and return confirmations. |
-| `/api/reviews` and `/api/disputes` | Rental feedback and issue reporting. |
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your_email@gmail.com
+SMTP_PASS=your_app_password
 
-## Deploy to Render
+GOOGLE_CLIENT_ID=your_google_client_id
 
-The [Render Blueprint](render.yaml) defines one web service. In production, Express serves the compiled frontend and the API from the same origin. Render builds with `npm install && npm run build`, starts with `npm start`, and checks `/api/health`.
+FRONTEND_URL=http://localhost:5173
+```
 
-Set `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `FRONTEND_URL`, and the credentials for the integrations you enable. Set both URL variables to the public service origin. See the [deployment guide](DEPLOY.md) for the complete setup.
+For a deployed backend, add these variables to the backend service's environment
+(for example, **Render → Service → Environment**) and redeploy. With Gmail,
+`SMTP_PASS` must be a Google App Password; a normal account password will not
+work. Keep credentials out of source control.
 
-After deployment, open `/api/health` on your public URL and load the homepage. If you enabled Google sign-in, email, or payments, exercise each flow in the deployed app with the corresponding provider configuration. Set public `VITE_*` variables before building so they are included in the browser bundle.
+### Frontend Environment Variables
 
+Create a `.env` file in the `frontend/` directory:
+
+```env
+VITE_API_URL=http://localhost:5000
+VITE_GOOGLE_CLIENT_ID=your_google_client_id
+```
+
+## Development
+
+### Start Development Servers
+
+#### Terminal 1 - Backend
+
+```bash
+npm run dev:backend
+```
+
+Backend will run on http://localhost:5000
+
+#### Terminal 2 - Frontend
+
+```bash
+npm run dev:frontend
+```
+
+Frontend will run on http://localhost:5173
+
+### Seed Database
+
+To populate the database with sample data:
+
+```bash
+npm run seed
+```
+
+This will create sample users, listings, and bookings for testing.
+
+### Available Commands
+
+- `npm run dev:backend` - Start backend in development mode with hot reload
+- `npm run dev:frontend` - Start frontend dev server
+- `npm run build` - Build the entire project
+- `npm run build:frontend` - Build frontend for production
+- `npm start` - Start backend server in production mode
+- `npm run seed` - Populate database with sample data
+
+## Production
+
+### Build for Production
+
+```bash
+npm run build
+```
+
+This will:
+1. Install all dependencies
+2. Build the React frontend
+3. Create optimized production bundles
+
+### Deploy Backend
+
+```bash
+npm start
+```
+
+Make sure to:
+- Set `NODE_ENV=production` in `.env`
+- Use production MongoDB URI (MongoDB Atlas)
+- Configure all third-party services (Cloudinary, Razorpay, SMTP)
+- Set proper CORS origins
+- Enable HTTPS in production
+
+## API Documentation
+
+### Authentication Endpoints
+
+- `POST /api/auth/register` - User registration
+- `POST /api/auth/login` - User login
+- `POST /api/auth/google` - Google OAuth login
+- `POST /api/auth/verify-email` - Verify email with OTP
+- `POST /api/auth/forgot-password` - Request password reset
+- `POST /api/auth/reset-password` - Reset password
+
+### User Endpoints
+
+- `GET /api/users/profile` - Get current user profile
+- `PUT /api/users/profile` - Update user profile
+- `PUT /api/users/password` - Change password
+
+### Listing Endpoints
+
+- `POST /api/listings` - Create new listing
+- `GET /api/listings` - Get all listings with filters
+- `GET /api/listings/:id` - Get listing details
+- `PUT /api/listings/:id` - Update listing
+- `DELETE /api/listings/:id` - Delete listing
+
+### Search & Filter
+
+- `GET /api/listings?category=Photography` - Filter by category
+- `GET /api/listings?location.city=Mumbai` - Filter by city
+- `GET /api/listings?pricePerDay[gte]=100&pricePerDay[lte]=1000` - Price range filter
+- `GET /api/listings?search=camera` - Full-text search
+
+## Database Schema
+
+### Users Collection
+
+```javascript
+{
+  _id: ObjectId,
+  name: String,
+  email: String (unique),
+  password: String (hashed),
+  phone: String,
+  avatar: String (image URL),
+  bio: String,
+  location: {
+    city: String,
+    state: String,
+    country: String
+  },
+  role: String (user, admin),
+  isVerified: Boolean,
+  rating: {
+    average: Number,
+    count: Number
+  },
+  wishlist: [ObjectId],
+  referralCode: String,
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+### Listings Collection
+
+```javascript
+{
+  _id: ObjectId,
+  title: String,
+  slug: String (unique),
+  description: String,
+  category: String,
+  owner: ObjectId (reference to User),
+  images: [{
+    url: String,
+    alt: String
+  }],
+  pricePerDay: Number,
+  pricePerWeek: Number,
+  pricePerMonth: Number,
+  securityDeposit: Number,
+  location: {
+    city: String,
+    state: String,
+    country: String
+  },
+  condition: String (Like New, Good, Fair),
+  availability: {
+    isAvailable: Boolean,
+    minRentalDays: Number,
+    maxRentalDays: Number,
+    unavailableDates: [Date]
+  },
+  features: [String],
+  tags: [String],
+  rating: {
+    average: Number,
+    count: Number
+  },
+  views: Number,
+  totalRentals: Number,
+  isActive: Boolean,
+  isFeatured: Boolean,
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+### Bookings Collection
+
+```javascript
+{
+  _id: ObjectId,
+  listing: ObjectId,
+  renter: ObjectId,
+  owner: ObjectId,
+  startDate: Date,
+  endDate: Date,
+  totalDays: Number,
+  pricing: {
+    pricePerDay: Number,
+    subtotal: Number,
+    tax: Number,
+    discount: Number,
+    total: Number
+  },
+  status: String (pending, confirmed, completed, cancelled),
+  paymentStatus: String (unpaid, paid, refunded),
+  paymentMethod: String (online, offline),
+  transactionId: String,
+  deliveryMethod: String (pickup, delivery),
+  deliveryAddress: Object,
+  notes: {
+    renter: String,
+    owner: String
+  },
+  cancellation: {
+    reason: String,
+    refundAmount: Number,
+    cancelledAt: Date
+  },
+  review: {
+    rating: Number,
+    comment: String,
+    reviewedAt: Date
+  },
+  timeline: [{
+    status: String,
+    timestamp: Date,
+    note: String
+  }],
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+## Roadmap
+
+### High Priority Features
+
+- Complete Booking System (create, accept/reject, status management)
+- Real-time Messaging System
+- User Reviews and Ratings
+- Wishlist functionality
+
+### Medium Priority Features
+
+- Advanced Search and Filters
+- Listing Management (edit, delete)
+- User Verification System
+- Analytics Dashboard
+
+### Low Priority Features
+
+- Dispute Resolution Center
+- Admin Features
+- Multi-language Support
+- Mobile App (React Native)
+
+See [FEATURES_TODO.md](./FEATURES_TODO.md) for detailed breakdown.
+
+## Known Issues
+
+1. MongoDB Atlas IP whitelisting needs to be configured in production
+2. Email service (SMTP) configuration required for production
+3. Cloudinary configuration needed for production image uploads
+4. Razorpay API keys must be configured for payment processing
+5. Google OAuth credentials setup required
+6. WebSocket configuration needed for real-time features
+
+## Performance Considerations
+
+- Images should be optimized and served from CDN
+- Implement lazy loading for listing images
+- Add caching strategy for frequently accessed data
+- Consider pagination for large datasets
+- Use rate limiting on API endpoints
+
+## Security
+
+- All passwords are hashed using bcryptjs
+- JWT tokens are used for authentication
+- CORS is configured to allow only trusted origins
+- Helmet.js provides security headers
+- Rate limiting protects against brute force attacks
+- Input validation using Zod
+- SQL injection prevention (MongoDB injection prevention)
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (git checkout -b feature/AmazingFeature)
+3. Commit your changes (git commit -m 'Add some AmazingFeature')
+4. Push to the branch (git push origin feature/AmazingFeature)
+5. Open a Pull Request
+
+## Support
+
+For issues and questions:
+- Open a GitHub issue
+- Contact the development team
+- Check existing documentation
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Author
+
+RentoQuick Development Team
+
+---
+
+Last Updated: June 2026
+
+For the latest updates and information, visit the GitHub Repository
